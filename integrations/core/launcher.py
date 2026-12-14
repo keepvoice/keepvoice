@@ -1,4 +1,4 @@
-"""Auto-launch the Voice Studio desktop app if its local backend is not responding.
+"""Auto-launch the Keepvoice desktop app if its local backend is not responding.
 
 The backend binds to 127.0.0.1:BACKEND_PORT (default 58391, overridable via
 the VS_BACKEND_PORT env var). When the integration starts and finds the port
@@ -45,7 +45,10 @@ def is_running(timeout: float = 0.5) -> bool:
 
 
 def _candidate_app_paths() -> list[Path]:
-    """Best-effort list of where Voice Studio.app might live on this machine."""
+    """Best-effort list of where the Keepvoice app might live on this machine.
+
+    Keepvoice was called Voice Studio, so the older bundle names are still checked.
+    """
     system = platform.system()
     paths: list[Path] = []
 
@@ -56,8 +59,9 @@ def _candidate_app_paths() -> list[Path]:
     if system == "Darwin":
         paths.extend(
             [
-                Path("/Applications/Voice Studio.app"),
-                Path.home() / "Applications/Voice Studio.app",
+                Path(base) / name
+                for base in ("/Applications", Path.home() / "Applications")
+                for name in ("Keepvoice.app", "Voice Studio TTS.app", "Voice Studio.app")
             ]
         )
     elif system == "Windows":
@@ -131,14 +135,14 @@ def ensure_running(timeout: float = LAUNCH_TIMEOUT_SEC) -> None:
     candidates = _candidate_app_paths()
     if not candidates:
         raise LaunchError(
-            "Voice Studio backend isn't responding on "
-            f"{base_url()} and no Voice Studio app bundle was found in any of "
-            "the standard locations. Open Voice Studio manually, or set "
+            "Keepvoice backend isn't responding on "
+            f"{base_url()} and no Keepvoice app bundle was found in any of "
+            "the standard locations. Open Keepvoice manually, or set "
             "VS_APP_PATH to the .app bundle (macOS) or .exe (Windows)."
         )
 
     app = candidates[0]
-    print(f"[voicestudio] launching {app}", file=sys.stderr)
+    print(f"[keepvoice] launching {app}", file=sys.stderr)
     # Protect the backend we're about to spawn with a fresh per-launch
     # token. The backend enforces it on every endpoint except /health, and
     # auth.resolve_token() hands it straight to the client - no file
@@ -155,6 +159,6 @@ def ensure_running(timeout: float = LAUNCH_TIMEOUT_SEC) -> None:
         time.sleep(LAUNCH_POLL_INTERVAL_SEC)
 
     raise LaunchError(
-        f"Voice Studio.app started but its backend never answered on "
+        f"{app.name} started but its backend never answered on "
         f"{base_url()} within {timeout}s. Check the app's Console logs."
     )

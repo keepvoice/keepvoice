@@ -1,4 +1,4 @@
-"""Allow `python -m voicestudio_cli` to run the CLI."""
+"""Allow `python -m voicestudio_cli` to keep working."""
 
 from . import main
 

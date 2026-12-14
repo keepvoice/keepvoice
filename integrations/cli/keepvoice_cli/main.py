@@ -1,4 +1,4 @@
-"""Voice Studio CLI - Typer commands.
+"""Keepvoice CLI - Typer commands.
 
 Thin wrapper around `core.tools`. The core layer owns the HTTP client,
 service-switching, and auto-launch logic; this module is purely concerned
@@ -24,8 +24,8 @@ from core.client import BackendError  # type: ignore[import-not-found]
 from core.launcher import LaunchError  # type: ignore[import-not-found]
 
 app = typer.Typer(
-    name="voicestudio",
-    help="Voice Studio CLI - text-to-speech, voice cloning, voice design, "
+    name="keepvoice",
+    help="Keepvoice CLI - text-to-speech, voice cloning, voice design, "
     "and transcription from your shell.",
     no_args_is_help=True,
     add_completion=False,
@@ -72,7 +72,7 @@ def _safe_call(fn, *args, spinner: str | None = None, **kwargs):
                 return fn(*args, **kwargs)
         return fn(*args, **kwargs)
     except LaunchError as e:
-        _die(f"Voice Studio app could not be reached: {e}")
+        _die(f"Keepvoice app could not be reached: {e}")
     except BackendError as e:
         detail = e.detail
         if isinstance(detail, dict):
@@ -129,7 +129,7 @@ def _root(
         is_eager=True,
     ),
 ) -> None:
-    """Voice Studio CLI - run `voicestudio <command> --help` for command help."""
+    """Keepvoice CLI - run `keepvoice <command> --help` for command help."""
     global _JSON_MODE
     _JSON_MODE = json_output
 

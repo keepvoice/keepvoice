@@ -1,6 +1,6 @@
 """Enforces "one ML service active at a time".
 
-Voice Studio bundles 4 distinct heavy ML pipelines:
+Keepvoice bundles 4 distinct heavy ML pipelines:
 
     Service.TTS     - text to speech       (~3-4 GB)
     Service.CLONE   - voice cloning        (~1.5-2 GB)
@@ -23,7 +23,7 @@ from __future__ import annotations
 import threading
 from contextlib import contextmanager
 
-from .client import VoiceStudioClient
+from .client import KeepvoiceClient
 from .types import Service
 
 
@@ -35,7 +35,7 @@ class ServiceManager:
     processes the backend's own asyncio.Semaphore(1) serializes loads.
     """
 
-    def __init__(self, client: VoiceStudioClient):
+    def __init__(self, client: KeepvoiceClient):
         self._client = client
         self._current: Service = Service.NONE
         self._lock = threading.Lock()

@@ -1,23 +1,23 @@
 ---
-name: voicestudio-mcp
-description: Set up and use the Voice Studio MCP server inside Claude Desktop, Claude Code, or any MCP client. Provides AI-powered text-to-speech, voice cloning, and voice design as native MCP tools. Use when the user wants AI to drive Voice Studio for them - generating audio, cloning voices, or transcribing files - from inside an MCP-aware agent.
+name: keepvoice-mcp
+description: Set up and use the Keepvoice MCP server inside Claude Desktop, Claude Code, or any MCP client. Provides AI-powered text-to-speech, voice cloning, and voice design as native MCP tools. Use when the user wants AI to drive Keepvoice for them - generating audio, cloning voices, or transcribing files - from inside an MCP-aware agent.
 license: MIT
 metadata:
-  author: Voice Studio
+  author: Keepvoice
   version: "1.0"
 ---
 
-# Voice Studio - MCP Server
+# Keepvoice - MCP Server
 
 ## Platform support
 
-> **macOS only right now.** Windows builds are in progress and not yet shipped. Linux is not planned. The integration relies on Voice Studio.app's local sidecar; without the desktop app installed, none of the tools work.
+> **macOS only.** The integration relies on the Keepvoice app's local sidecar; without the desktop app installed, none of the tools work.
 
 ## What this is
 
-This skill activates the Voice Studio MCP server so an MCP-aware agent (Claude Desktop, Claude Code, Cursor, etc.) can call Voice Studio's audio AI tools directly. The server is a thin Python wrapper distributed as the `voicestudio-mcp` pip package; it talks to the local Voice Studio sidecar on `127.0.0.1:58391` and auto-launches the Voice Studio.app if it is not already running.
+This skill activates the Keepvoice MCP server so an MCP-aware agent (Claude Desktop, Claude Code, Cursor, etc.) can call Voice Studio's audio AI tools directly. The server is a thin Python wrapper distributed as the `voicestudio-mcp` pip package; it talks to the local Voice Studio sidecar on `127.0.0.1:58391` and auto-launches the the Keepvoice app if it is not already running.
 
-Requirements: **macOS 12+ on Apple Silicon (ARM64)**, Voice Studio.app installed, an active subscription or trial, Python 3.10+ for the MCP package itself.
+Requirements: **macOS 12+ on Apple Silicon (ARM64)**, the Keepvoice app installed, an active subscription or trial, Python 3.10+ for the MCP package itself.
 
 ---
 
@@ -28,15 +28,15 @@ Pick one install style.
 ### Option A - pip (system or venv)
 
 ```bash
-pip install voicestudio-mcp
+pip install keepvoice-mcp
 ```
 
-This installs the `voicestudio-mcp` console script.
+This installs the `keepvoice-mcp` console script.
 
 ### Option B - uvx (zero-install, runs from cache)
 
 ```bash
-uvx voicestudio-mcp
+uvx keepvoice-mcp
 ```
 
 Use this in MCP configs when you don't want to manage a venv.
@@ -48,8 +48,8 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json` and add t
 ```json
 {
   "mcpServers": {
-    "voicestudio": {
-      "command": "voicestudio-mcp"
+    "keepvoice": {
+      "command": "keepvoice-mcp"
     }
   }
 }
@@ -60,15 +60,15 @@ If you used `uvx`, swap to:
 ```json
 {
   "mcpServers": {
-    "voicestudio": {
+    "keepvoice": {
       "command": "uvx",
-      "args": ["voicestudio-mcp"]
+      "args": ["keepvoice-mcp"]
     }
   }
 }
 ```
 
-Restart Claude Desktop. The `voicestudio` server should show up in the MCP indicator.
+Restart Claude Desktop. The `keepvoice` server should show up in the MCP indicator.
 
 ---
 
@@ -77,7 +77,7 @@ Restart Claude Desktop. The `voicestudio` server should show up in the MCP indic
 Newer Claude Code versions ship a `claude mcp add` helper:
 
 ```bash
-claude mcp add voicestudio voicestudio-mcp
+claude mcp add keepvoice keepvoice-mcp
 ```
 
 Verify this command exists in your Claude Code version (`claude mcp --help`). If it does not, configure manually by editing your project's `.mcp.json` (or the user-scope equivalent) with the same JSON shape shown above for Claude Desktop.
@@ -134,7 +134,7 @@ When the user makes a vague request, prefer these patterns.
 
 ## Things to know
 
-- **Auto-launch.** If Voice Studio.app is not running, the server launches it. Budget ~45 seconds for cold-start before the first tool call resolves.
+- **Auto-launch.** If the Keepvoice app is not running, the server launches it. Budget ~45 seconds for cold-start before the first tool call resolves.
 - **One service at a time.** The sidecar loads one ML model at a time. Switching from TTS to ASR each costs a 5-15s model swap. Batch like-with-like calls when you can.
 - **File paths, not blobs.** Audio outputs are written to disk and the tools return absolute paths. Nothing is returned as inline base64.
 - **License gate.** Generative tools (`vs_generate_speech`, `vs_generate_with_profile`, `vs_design_voice`, `vs_clone_voice`, `vs_transcribe`) require an active subscription, an unexpired trial, or (App Store build) unspent free-tier generations. If a call fails with `license_inactive` / `mas_free_limit_reached`, run `vs_account_status` and walk the user through purchase/activation in the desktop app. Read-only tools (`vs_list_voices`, `vs_list_history`, `vs_license_status`, `vs_account_status`, `vs_current_service`, `vs_mcp_enabled`) work regardless.
@@ -159,9 +159,9 @@ These are end-to-end times including the model load on the first call to a given
 
 ## Troubleshooting
 
-- **`LaunchError: no app bundle found`** - Voice Studio.app is not installed in `/Applications`. Either install it, or set `VS_APP_PATH=/path/to/Voice Studio.app` in the MCP server's environment.
-- **`BackendError 403 license_inactive`** - License is not active. Call `vs_license_status` to confirm, then point the user to the Voice Studio app's License screen to activate.
+- **`LaunchError: no app bundle found`** - the Keepvoice app is not installed in `/Applications`. Either install it, or set `VS_APP_PATH=/path/to/the Keepvoice app` in the MCP server's environment.
+- **`BackendError 403 license_inactive`** - License is not active. Call `vs_license_status` to confirm, then point the user to the Keepvoice app's License screen to activate.
 - **First call is very slow** - Expected. The sidecar is cold-loading a model. Subsequent calls hitting the same service are fast; calls that switch services pay the swap cost again.
-- **`ConnectionRefusedError` on 127.0.0.1:58391** - The sidecar didn't come up. Quit Voice Studio.app fully and let the MCP server relaunch it, or open the app manually first.
+- **`ConnectionRefusedError` on 127.0.0.1:58391** - The sidecar didn't come up. Quit the Keepvoice app fully and let the MCP server relaunch it, or open the app manually first.
 - **Server not appearing in Claude Desktop** - Check the config file is valid JSON (`python -m json.tool < claude_desktop_config.json`), then fully quit and relaunch Claude Desktop (not just close the window).
-- **Every tool returns "MCP integration is disabled"** - The user has the MCP toggle off. Flip it back on in Voice Studio under Settings -> Integrations -> "Enable MCP server" and retry. (`vs_mcp_enabled`, `vs_license_status`, `vs_account_status`, `vs_current_service`, and `vs_free_models` stay callable so an agent can still introspect.)
+- **Every tool returns "MCP integration is disabled"** - The user has the MCP toggle off. Flip it back on in Keepvoice under Settings -> Integrations -> "Enable MCP server" and retry. (`vs_mcp_enabled`, `vs_license_status`, `vs_account_status`, `vs_current_service`, and `vs_free_models` stay callable so an agent can still introspect.)

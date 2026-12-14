@@ -13,7 +13,7 @@ from typing import Any
 
 
 class Service(str, Enum):
-    """Distinct ML pipelines in the Voice Studio backend.
+    """Distinct ML pipelines in the Keepvoice backend.
 
     Only one of these may be resident in memory at any given time.
     NONE means no model is loaded (idle / freshly started).

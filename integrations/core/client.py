@@ -1,7 +1,7 @@
-"""HTTP client for the Voice Studio backend.
+"""HTTP client for the Keepvoice backend.
 
 Thin layer over httpx - keeps tools.py free of HTTP concerns. Talks to the
-Voice Studio backend over its local HTTP API.
+Keepvoice backend over its local HTTP API.
 """
 
 from __future__ import annotations
@@ -33,8 +33,8 @@ class BackendError(RuntimeError):
         super().__init__(f"backend returned {status}: {detail}")
 
 
-class VoiceStudioClient:
-    """Synchronous HTTP client over the local Voice Studio backend.
+class KeepvoiceClient:
+    """Synchronous HTTP client over the local Keepvoice backend.
 
     Sync (not async) because both MCP and CLI consumers are simpler that
     way, and the backend already serializes generation via a semaphore -
@@ -51,7 +51,7 @@ class VoiceStudioClient:
         # comes back 401 (token went stale because the app relaunched).
         self._token = api_token if api_token is not None else auth.resolve_token()
 
-    def __enter__(self) -> "VoiceStudioClient":
+    def __enter__(self) -> "KeepvoiceClient":
         return self
 
     def __exit__(self, *exc) -> None:

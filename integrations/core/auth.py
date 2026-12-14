@@ -1,4 +1,4 @@
-"""API-token resolution for the Voice Studio backend.
+"""API-token resolution for the Keepvoice backend.
 
 Backends launched with the VOICE_STUDIO_API_TOKEN env var require every
 request (except /health) to carry the token via the `X-VS-Token` header.
@@ -63,7 +63,7 @@ def _platform_app_data_dir() -> Path:
         base = Path(appdata) if appdata else Path.home()
         return base / "Voice Studio"
     # Linux and other Unix: follow the XDG data-dir convention.
-    return Path.home() / ".local" / "share" / "VoiceStudio"
+    return Path.home() / ".local" / "share" / "Keepvoice"
 
 
 def _default_data_dir() -> Path:
@@ -126,7 +126,7 @@ def auth_failure_message() -> str:
     """Human-readable explanation for a persistent 401."""
     paths = ", ".join(str(p) for p in candidate_token_paths())
     return (
-        "backend requires an API token; is Voice Studio running? "
+        "backend requires an API token; is Keepvoice running? "
         f"token discovery failed at {paths}. Set VS_API_TOKEN to the "
         "backend's token to override discovery."
     )

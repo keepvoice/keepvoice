@@ -1,7 +1,7 @@
-"""Voice Studio MCP server - entry point package.
+"""Keepvoice CLI - entry point package.
 
-Exposes `main()`, the stdio entry the `voicestudio-mcp` console script
-and `python -m voicestudio_mcp` both call.
+Exposes `main()`, the callable the `keepvoice` console script and
+`python -m keepvoice_cli` both invoke.
 
 Editable-install shim
 ---------------------
@@ -31,13 +31,22 @@ except ImportError:
 
 
 def main() -> None:
-    """Run the Voice Studio MCP stdio server.
+    """Run the Keepvoice CLI.
 
     Imported lazily so the sys.path shim above runs first.
     """
-    from .server import run
+    from .main import app
+    from core import tools  # type: ignore[import-not-found]
 
-    run()
+    # Release backend ML models (and the HTTP client) when the command exits.
+    # ServiceManager.using() keeps models warm across a session, so without this
+    # the backend keeps the model resident in RAM after every CLI invocation.
+    # Mirrors the MCP server's shutdown-in-finally; safe no-op if the backend was
+    # never touched (e.g. `--help`). finally runs on typer's SystemExit too.
+    try:
+        app()
+    finally:
+        tools.shutdown()
 
 
 __all__ = ["main"]

@@ -15,7 +15,7 @@ import os
 import time
 from pathlib import Path
 
-from .client import VoiceStudioClient
+from .client import KeepvoiceClient
 from .launcher import ensure_running
 from .service_manager import ServiceManager
 from .types import GenerateResult, HistoryItem, Profile, Service, Voice
@@ -31,11 +31,11 @@ _DEFAULT_OUT_DIR = Path(
 
 # ---------- shared session ----------
 
-_client: VoiceStudioClient | None = None
+_client: KeepvoiceClient | None = None
 _manager: ServiceManager | None = None
 
 
-def session() -> tuple[VoiceStudioClient, ServiceManager]:
+def session() -> tuple[KeepvoiceClient, ServiceManager]:
     """Lazily create + cache a single client/manager pair per process.
 
     Both MCP and CLI processes are short-lived; one shared client is fine.
@@ -43,7 +43,7 @@ def session() -> tuple[VoiceStudioClient, ServiceManager]:
     global _client, _manager
     if _client is None:
         ensure_running()
-        _client = VoiceStudioClient()
+        _client = KeepvoiceClient()
         _manager = ServiceManager(_client)
     assert _manager is not None
     return _client, _manager
@@ -351,7 +351,7 @@ def _account_status_mas(state: dict) -> dict:
 def account_status() -> dict:
     """Normalized account state for agents deciding whether they can generate.
 
-    Voice Studio ships from the Mac App Store: a StoreKit subscription/lifetime
+    Keepvoice ships from the Mac App Store: a StoreKit subscription/lifetime
     entitlement plus a one-time free-generation allowance, both read from
     GET /mas/entitlement.
 

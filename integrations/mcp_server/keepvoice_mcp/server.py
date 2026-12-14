@@ -1,16 +1,16 @@
-"""Voice Studio MCP server - thin wrapper over `core.tools`.
+"""Keepvoice MCP server - thin wrapper over `core.tools`.
 
-Exposes 12 tools an agent can call to drive Voice Studio: text-to-speech,
+Exposes 12 tools an agent can call to drive Keepvoice: text-to-speech,
 voice cloning, voice design, transcription, and library management. Every
 tool is a near-direct passthrough to a function in
 `core.tools`; the heavy lifting (auto-launching the desktop app, switching
 which ML model is resident, persisting WAVs to disk) lives there.
 
 The server also ships its own usage guidance so a connected agent knows how
-to use Voice Studio *well*, not just which tools exist: the tool descriptions
+to use Keepvoice *well*, not just which tools exist: the tool descriptions
 carry the call-time judgment (cold-start cost, batch-by-service), and the
 full recipes/gotchas playbook is exposed as an MCP
-resource (`voicestudio://guide`) and a prompt (`voicestudio_guide`). No extra
+resource (`keepvoice://guide`) and a prompt (`keepvoice_guide`). No extra
 install is needed on the client side - it travels with the connection.
 
 Audio is NEVER returned inline. Generated WAVs can be 500KB-5MB; we return
@@ -40,15 +40,15 @@ from mcp.types import (
 from pydantic import AnyUrl
 
 # `core` resolves either via wheel-installed top-level package or via the
-# sys.path shim in voicestudio_mcp/__init__.py for editable installs.
+# sys.path shim in keepvoice_mcp/__init__.py for editable installs.
 from core import tools as vs_tools  # type: ignore
 from core.client import BackendError  # type: ignore
 from core.launcher import LaunchError  # type: ignore
 from core.types import GenerateResult, HistoryItem, Profile, Voice  # type: ignore
 
-log = logging.getLogger("voicestudio_mcp")
+log = logging.getLogger("keepvoice_mcp")
 
-server: Server = Server("voicestudio-mcp")
+server: Server = Server("keepvoice-mcp")
 
 
 # ---------------------------------------------------------------------------
@@ -112,7 +112,7 @@ TOOLS: list[Tool] = [
     Tool(
         name="vs_list_voices",
         description=(
-            "List every voice available in Voice Studio (built-in + your "
+            "List every voice available in Keepvoice (built-in + your "
             "custom cloned voices). Call once and reuse the result for the "
             "conversation - the list rarely changes within a session."
         ),
@@ -253,7 +253,7 @@ TOOLS: list[Tool] = [
     ),
     Tool(
         name="vs_list_history",
-        description="Recent audio generations from the Voice Studio library.",
+        description="Recent audio generations from the Keepvoice library.",
         inputSchema={
             "type": "object",
             "properties": {
@@ -326,23 +326,27 @@ _GATE_EXEMPT: frozenset[str] = frozenset({
 
 
 _MCP_DISABLED_MESSAGE = (
-    "MCP integration is disabled. Enable it in Voice Studio under "
+    "MCP integration is disabled. Enable it in Keepvoice under "
     "Settings -> Integrations -> 'Enable MCP server', then retry."
 )
 
 
 # ---------------------------------------------------------------------------
 # usage guide - the "skill", delivered through MCP. Exposed as a resource
-# (voicestudio://guide) and a prompt (voicestudio_guide) so a connected agent
+# (keepvoice://guide) and a prompt (keepvoice_guide) so a connected agent
 # can pull the recipes and gotchas without the user installing anything. The
 # per-call essentials also live in the tool descriptions above; this is the
 # fuller playbook for when the agent wants it.
 # ---------------------------------------------------------------------------
 
-_GUIDE_URI = "voicestudio://guide"
+_GUIDE_URI = "keepvoice://guide"
+_GUIDE_PROMPT = "keepvoice_guide"
+# Names from the voicestudio-mcp releases, still answered for configs that use them.
+_LEGACY_GUIDE_URI = "voicestudio://guide"
+_LEGACY_GUIDE_PROMPT = "voicestudio_guide"
 
 _GUIDE = """\
-# Driving Voice Studio well
+# Driving Keepvoice well
 
 You have 12 `vs_*` tools. This is how to use them without annoying the user.
 
@@ -372,7 +376,7 @@ You have 12 `vs_*` tools. This is how to use them without annoying the user.
   `license_inactive` / `mas_free_limit_reached`, call `vs_account_status` and
   walk the user through purchasing in the desktop app.
 - If every tool says "MCP integration is disabled", the user turned the toggle
-  off. Ask them to enable it in Voice Studio → Settings → Integrations. Status
+  off. Ask them to enable it in Keepvoice → Settings → Integrations. Status
   tools (account, current service, mcp_enabled) still work meanwhile.
 - Audio is returned as a file path on disk, never inline. Hand the path back.
 """
@@ -461,7 +465,7 @@ def _dispatch_sync(name: str, args: dict) -> Any:
             "summary": (
                 "MCP integration is enabled."
                 if enabled
-                else "MCP integration is disabled in Voice Studio Settings."
+                else "MCP integration is disabled in Keepvoice Settings."
             ),
         }
 
@@ -482,9 +486,9 @@ async def _list_resources() -> list[Resource]:
     return [
         Resource(
             uri=AnyUrl(_GUIDE_URI),
-            name="Voice Studio usage guide",
+            name="Keepvoice usage guide",
             description=(
-                "Recipes, timing, and gotchas for driving Voice Studio well "
+                "Recipes, timing, and gotchas for driving Keepvoice well "
                 "(voiceovers, cloning, the free-tier limit)."
             ),
             mimeType="text/markdown",
@@ -494,7 +498,7 @@ async def _list_resources() -> list[Resource]:
 
 @server.read_resource()
 async def _read_resource(uri: AnyUrl) -> str:
-    if str(uri) == _GUIDE_URI:
+    if str(uri) in (_GUIDE_URI, _LEGACY_GUIDE_URI):
         return _GUIDE
     raise ValueError(f"unknown resource: {uri}")
 
@@ -503,17 +507,17 @@ async def _read_resource(uri: AnyUrl) -> str:
 async def _list_prompts() -> list[Prompt]:
     return [
         Prompt(
-            name="voicestudio_guide",
-            description="How to drive Voice Studio well: recipes, timing, and gotchas.",
+            name=_GUIDE_PROMPT,
+            description="How to drive Keepvoice well: recipes, timing, and gotchas.",
         )
     ]
 
 
 @server.get_prompt()
 async def _get_prompt(name: str, arguments: dict | None) -> GetPromptResult:
-    if name == "voicestudio_guide":
+    if name in (_GUIDE_PROMPT, _LEGACY_GUIDE_PROMPT):
         return GetPromptResult(
-            description="Voice Studio usage guide",
+            description="Keepvoice usage guide",
             messages=[
                 PromptMessage(
                     role="user",
@@ -547,9 +551,9 @@ async def _call_tool(name: str, arguments: dict | None) -> list[TextContent]:
         # Run blocking core.tools call off the event loop.
         payload = await asyncio.to_thread(_dispatch_sync, name, args)
     except BackendError as e:
-        return _err(f"Voice Studio backend error ({e.status}): {e.detail}")
+        return _err(f"Keepvoice backend error ({e.status}): {e.detail}")
     except LaunchError as e:
-        return _err(f"Could not start the Voice Studio app: {e}")
+        return _err(f"Could not start the Keepvoice app: {e}")
     except FileNotFoundError as e:
         return _err(f"File not found: {e}")
     except ValueError as e:
@@ -575,7 +579,7 @@ async def _run_async() -> None:
 
 
 def run() -> None:
-    """Block-run the MCP stdio server. Called by `voicestudio_mcp.main()`."""
+    """Block-run the MCP stdio server. Called by `keepvoice_mcp.main()`."""
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(name)s %(levelname)s %(message)s",
