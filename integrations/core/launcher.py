@@ -1,7 +1,7 @@
 """Auto-launch the Keepvoice desktop app if its local backend is not responding.
 
 The backend binds to 127.0.0.1:BACKEND_PORT (default 58391, overridable via
-the VS_BACKEND_PORT env var). When the integration starts and finds the port
+the KEEPVOICE_BACKEND_PORT env var). When the integration starts and finds the port
 unresponsive, we spawn the .app bundle (macOS) or the binary (other) and
 poll /health until it answers, with a hard timeout.
 """
@@ -21,11 +21,11 @@ import httpx
 
 from . import auth
 
-BACKEND_PORT = int(os.environ.get("VS_BACKEND_PORT", "58391"))
-BACKEND_HOST = os.environ.get("VS_BACKEND_HOST", "127.0.0.1")
+BACKEND_PORT = int(os.environ.get("KEEPVOICE_BACKEND_PORT", "58391"))
+BACKEND_HOST = os.environ.get("KEEPVOICE_BACKEND_HOST", "127.0.0.1")
 
 # How long to wait for the app to start before giving up.
-LAUNCH_TIMEOUT_SEC = float(os.environ.get("VS_LAUNCH_TIMEOUT", "45"))
+LAUNCH_TIMEOUT_SEC = float(os.environ.get("KEEPVOICE_LAUNCH_TIMEOUT", "45"))
 
 # How often to poll while waiting.
 LAUNCH_POLL_INTERVAL_SEC = 0.5
@@ -52,7 +52,7 @@ def _candidate_app_paths() -> list[Path]:
     system = platform.system()
     paths: list[Path] = []
 
-    explicit = os.environ.get("VS_APP_PATH")
+    explicit = os.environ.get("KEEPVOICE_APP_PATH")
     if explicit:
         paths.append(Path(explicit).expanduser())
 
@@ -64,13 +64,6 @@ def _candidate_app_paths() -> list[Path]:
                 for name in ("Keepvoice.app", "Voice Studio TTS.app", "Voice Studio.app")
             ]
         )
-    elif system == "Windows":
-        program_files = Path(os.environ.get("ProgramFiles", "C:/Program Files"))
-        paths.extend(
-            [
-                program_files / "Voice Studio" / "Voice Studio.exe",
-            ]
-        )
 
     return [p for p in paths if p.exists()]
 
@@ -79,7 +72,7 @@ def _spawn(app: Path, extra_env: dict[str, str] | None = None) -> None:
     """Launch the app detached so it survives this process exiting.
 
     `extra_env` vars are injected into the child's environment (used to
-    hand the backend its VOICE_STUDIO_API_TOKEN).
+    hand the backend its API token).
     """
     system = platform.system()
     extra_env = extra_env or {}
@@ -138,7 +131,7 @@ def ensure_running(timeout: float = LAUNCH_TIMEOUT_SEC) -> None:
             "Keepvoice backend isn't responding on "
             f"{base_url()} and no Keepvoice app bundle was found in any of "
             "the standard locations. Open Keepvoice manually, or set "
-            "VS_APP_PATH to the .app bundle (macOS) or .exe (Windows)."
+            "KEEPVOICE_APP_PATH to the Keepvoice .app bundle."
         )
 
     app = candidates[0]
@@ -148,7 +141,9 @@ def ensure_running(timeout: float = LAUNCH_TIMEOUT_SEC) -> None:
     # auth.resolve_token() hands it straight to the client - no file
     # discovery round-trip needed for self-spawned backends.
     token = secrets.token_hex(32)
-    _spawn(app, extra_env={"VOICE_STUDIO_API_TOKEN": token})
+    # The current app build reads VOICE_STUDIO_API_TOKEN; the Keepvoice
+    # rebuild reads KEEPVOICE_API_TOKEN. Send both until the old build is gone.
+    _spawn(app, extra_env={"KEEPVOICE_API_TOKEN": token, "VOICE_STUDIO_API_TOKEN": token})
     auth.set_launcher_token(token)
 
     # Poll until ready or timeout.

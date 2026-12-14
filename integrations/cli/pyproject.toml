@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "keepvoice-cli"
-version = "0.2.0"
+version = "0.3.0"
 description = "Command-line interface for Keepvoice - text-to-speech, voice cloning, voice design, and transcription from your shell."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -18,7 +18,6 @@ classifiers = [
     "Intended Audience :: End Users/Desktop",
     "License :: OSI Approved :: MIT License",
     "Operating System :: MacOS",
-    "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",

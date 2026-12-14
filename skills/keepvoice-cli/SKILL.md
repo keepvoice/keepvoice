@@ -116,7 +116,7 @@ Generation commands (`say`, `say-with-profile`, `clone`, `design`, `transcribe`,
 
 - **Auto-launch.** If the Keepvoice app is not running, the first command will launch it. The first command may take ~45s before it returns; subsequent commands are fast.
 - **One service at a time.** The sidecar loads one ML model at a time. Consecutive commands that hit different services (e.g. `say` then `transcribe` then `design`) each pay a 5-15s model-swap. Batch by service.
-- **Output location.** `--out PATH` writes exactly to that path. Without `--out`, files land in `~/Documents/VoiceStudio/integrations-out/`. Override the default with the env var `VS_OUTPUT_DIR=/some/dir`.
+- **Output location.** `--out PATH` writes exactly to that path. Without `--out`, files land in `~/Documents/Keepvoice/integrations-out/`. Override the default with the env var `KEEPVOICE_OUTPUT_DIR=/some/dir`.
 - **Exit codes.** All commands exit `0` on success, `1` on failure with a friendly error message on stderr. Safe to use in `set -e` scripts.
 - **Cloning input.** `keepvoice clone` wants ~10-30s of clean mono speech (wav or mp3). Anything shorter produces flaky profiles.
 - **Entitlement gate.** Generation commands (`say`, `say-with-profile`, `clone`, `design`, `transcribe`) require a Mac App Store purchase or unspent free-tier generations. When neither applies the backend refuses with a 403 and the command exits `1` with a clear message. Read-only commands (`voices`, `profiles`, `history`, `account`, `status`, `free`, `download`) work regardless. Use `keepvoice account` to see the tier and remaining free generations in one shot.
@@ -142,8 +142,8 @@ For CI use cases, set generous step timeouts.
 
 ## Troubleshooting
 
-- **`LaunchError: no app bundle found`** - the Keepvoice app is not installed in `/Applications`. Either install it, or export `VS_APP_PATH=/path/to/the Keepvoice app` before invoking the CLI.
-- **`BackendError 403 license_inactive`** - License is not active. Run `keepvoice license` to confirm, then activate via the desktop app's License screen.
+- **`LaunchError: no app bundle found`** - the Keepvoice app is not installed in `/Applications`. Either install it, or export `KEEPVOICE_APP_PATH=/path/to/the Keepvoice app` before invoking the CLI.
+- **`BackendError 403 license_inactive`** - No active purchase. Run `keepvoice account` to confirm, then buy or restore the purchase in the Keepvoice app.
 - **Slow first call** - Cold-start. The sidecar is loading a model from disk. Re-running the same command immediately after is fast.
 - **`ConnectionRefusedError` on 127.0.0.1:58391** - The sidecar didn't come up. Fully quit the Keepvoice app and re-run the CLI, or launch the app manually first.
 - **Command not found after install** - `pipx`'s bin dir isn't on PATH. Run `pipx ensurepath` and restart your shell.

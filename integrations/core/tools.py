@@ -23,8 +23,8 @@ from .types import GenerateResult, HistoryItem, Profile, Service, Voice
 # Where to drop generated WAV files when the caller doesn't specify.
 _DEFAULT_OUT_DIR = Path(
     os.environ.get(
-        "VS_OUTPUT_DIR",
-        str(Path.home() / "Documents" / "VoiceStudio" / "integrations-out"),
+        "KEEPVOICE_OUTPUT_DIR",
+        str(Path.home() / "Documents" / "Keepvoice" / "integrations-out"),
     )
 )
 

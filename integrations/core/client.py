@@ -17,7 +17,7 @@ from .launcher import base_url
 # Generation can take 30-90s on CPU; give it room.
 DEFAULT_TIMEOUT = httpx.Timeout(connect=5.0, read=180.0, write=60.0, pool=5.0)
 
-# Header the backend checks when it was launched with VOICE_STUDIO_API_TOKEN.
+# Header the backend checks when it was launched with an API token.
 TOKEN_HEADER = "X-VS-Token"
 
 

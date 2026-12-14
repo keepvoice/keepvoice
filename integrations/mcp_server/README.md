@@ -77,7 +77,7 @@ If you used `pip install` instead of `uvx`:
 }
 ```
 
-Restart Claude Desktop. The 12 `vs_*` tools will appear in the tool
+Restart Claude Desktop. The 12 `keepvoice_*` tools will appear in the tool
 palette.
 
 ### Claude Code
@@ -103,18 +103,18 @@ Or by editing `.claude/mcp_config.json` in your project:
 
 | Tool                          | What it does                                                                  |
 | ----------------------------- | ----------------------------------------------------------------------------- |
-| `vs_list_voices`              | List built-in voices and your custom cloned profiles.                         |
-| `vs_generate_speech`          | Text-to-speech with a built-in voice. Returns a WAV file path.                |
-| `vs_generate_with_profile`    | Text-to-speech using one of your saved cloned voices.                         |
-| `vs_clone_voice`              | Clone a voice from a reference recording (mp3/wav).                           |
-| `vs_design_voice`             | Generate speech with a voice synthesized from a free-form description.        |
-| `vs_transcribe`               | Transcribe an audio file via the ASR model.                                   |
-| `vs_list_history`             | Recent generations from the Keepvoice library.                             |
-| `vs_download_from_history`    | Re-save a past generation by its history record id.                           |
-| `vs_account_status`           | Report account state: paid or free tier, and free generations remaining.       |
-| `vs_free_models`              | Free all loaded ML models from memory.                                        |
-| `vs_current_service`          | Which ML service is currently loaded (tts/clone/design/asr/none).             |
-| `vs_mcp_enabled`              | Whether the MCP integration is enabled in Keepvoice Settings.              |
+| `keepvoice_list_voices`              | List built-in voices and your custom cloned profiles.                         |
+| `keepvoice_generate_speech`          | Text-to-speech with a built-in voice. Returns a WAV file path.                |
+| `keepvoice_generate_with_profile`    | Text-to-speech using one of your saved cloned voices.                         |
+| `keepvoice_clone_voice`              | Clone a voice from a reference recording (mp3/wav).                           |
+| `keepvoice_design_voice`             | Generate speech with a voice synthesized from a free-form description.        |
+| `keepvoice_transcribe`               | Transcribe an audio file via the ASR model.                                   |
+| `keepvoice_list_history`             | Recent generations from the Keepvoice library.                             |
+| `keepvoice_download_from_history`    | Re-save a past generation by its history record id.                           |
+| `keepvoice_account_status`           | Report account state: paid or free tier, and free generations remaining.       |
+| `keepvoice_free_models`              | Free all loaded ML models from memory.                                        |
+| `keepvoice_current_service`          | Which ML service is currently loaded (tts/clone/design/asr/none).             |
+| `keepvoice_mcp_enabled`              | Whether the MCP integration is enabled in Keepvoice Settings.              |
 
 ## Built-in guidance
 
@@ -135,16 +135,16 @@ resources still gets the important warnings.
   can be 500 KB to several MB; we hand back the absolute path plus a
   one-line summary. Default output directory is
   `~/Documents/Keepvoice/integrations-out/` (override with
-  `VS_OUTPUT_DIR`).
+  `KEEPVOICE_OUTPUT_DIR`).
 - **One ML pipeline at a time.** Keepvoice loads one model into
-  memory at any moment. Calling `vs_generate_speech` then
-  `vs_transcribe` back-to-back will incur a model-swap latency
+  memory at any moment. Calling `keepvoice_generate_speech` then
+  `keepvoice_transcribe` back-to-back will incur a model-swap latency
   while the first model unloads and the second loads.
 - **Auto-launch.** If Keepvoice isn't running when you call a tool,
   the server spawns it and waits up to 45 seconds for the backend to
-  answer `/health` (override with `VS_LAUNCH_TIMEOUT`).
+  answer `/health` (override with `KEEPVOICE_LAUNCH_TIMEOUT`).
 - **Backend port.** Defaults to `127.0.0.1:58391`. Override with
-  `VS_BACKEND_HOST` and `VS_BACKEND_PORT`.
+  `KEEPVOICE_BACKEND_HOST` and `KEEPVOICE_BACKEND_PORT`.
 
 ## License
 

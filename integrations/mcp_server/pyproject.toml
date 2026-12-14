@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "keepvoice-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "MCP server for Keepvoice - text-to-speech, voice cloning, voice design, and transcription as agent tools."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,7 +16,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Operating System :: MacOS",
-    "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",

@@ -105,7 +105,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 }
 ```
 
-Restart Claude Desktop. The 12 `vs_*` tools appear in the agent's tool palette.
+Restart Claude Desktop. The 12 `keepvoice_*` tools appear in the agent's tool palette.
 
 For Claude Code: `claude mcp add keepvoice -- uvx keepvoice-mcp`
 (see `mcp_server/README.md` for the full Claude Code recipe).
@@ -157,17 +157,17 @@ Every capability exists in both the MCP server and the CLI, mapped 1:1:
 
 | Capability | MCP tool | CLI command |
 |---|---|---|
-| List voices | `vs_list_voices` | `keepvoice voices` |
-| Text to speech | `vs_generate_speech` | `keepvoice say <text>` |
-| Speech with cloned voice | `vs_generate_with_profile` | `keepvoice say-with-profile` |
-| Clone a voice | `vs_clone_voice` | `keepvoice clone <audio>` |
-| Design voice from prompt | `vs_design_voice` | `keepvoice design <text> --as "..."` |
-| Transcribe audio | `vs_transcribe` | `keepvoice transcribe <audio>` |
-| List history | `vs_list_history` | `keepvoice history` |
-| Re-download from history | `vs_download_from_history` | `keepvoice download <id>` |
-| Account status | `vs_account_status` | `keepvoice account` |
-| Free models | `vs_free_models` | `keepvoice free` |
-| Currently loaded service | `vs_current_service` | `keepvoice status` |
+| List voices | `keepvoice_list_voices` | `keepvoice voices` |
+| Text to speech | `keepvoice_generate_speech` | `keepvoice say <text>` |
+| Speech with cloned voice | `keepvoice_generate_with_profile` | `keepvoice say-with-profile` |
+| Clone a voice | `keepvoice_clone_voice` | `keepvoice clone <audio>` |
+| Design voice from prompt | `keepvoice_design_voice` | `keepvoice design <text> --as "..."` |
+| Transcribe audio | `keepvoice_transcribe` | `keepvoice transcribe <audio>` |
+| List history | `keepvoice_list_history` | `keepvoice history` |
+| Re-download from history | `keepvoice_download_from_history` | `keepvoice download <id>` |
+| Account status | `keepvoice_account_status` | `keepvoice account` |
+| Free models | `keepvoice_free_models` | `keepvoice free` |
+| Currently loaded service | `keepvoice_current_service` | `keepvoice status` |
 
 (The CLI also has `keepvoice profiles` and `keepvoice delete <id>`.)
 
@@ -175,12 +175,12 @@ Every capability exists in both the MCP server and the CLI, mapped 1:1:
 
 | Var | Default | Effect |
 |---|---|---|
-| `VS_BACKEND_HOST` | `127.0.0.1` | Backend host |
-| `VS_BACKEND_PORT` | `58391` | Backend port |
-| `VS_API_TOKEN` | unset | Explicit API token for an auth-enabled backend (overrides automatic discovery, see below) |
-| `VS_LAUNCH_TIMEOUT` | `45` | How long to wait for an auto-launched app to become ready (seconds) |
-| `VS_APP_PATH` | unset | Override the auto-detected the Keepvoice app path |
-| `VS_OUTPUT_DIR` | `~/Documents/VoiceStudio/integrations-out` | Where generated WAV files land when no explicit `--out` is given |
+| `KEEPVOICE_BACKEND_HOST` | `127.0.0.1` | Backend host |
+| `KEEPVOICE_BACKEND_PORT` | `58391` | Backend port |
+| `KEEPVOICE_API_TOKEN` | unset | Explicit API token for an auth-enabled backend (overrides automatic discovery, see below) |
+| `KEEPVOICE_LAUNCH_TIMEOUT` | `45` | How long to wait for an auto-launched app to become ready (seconds) |
+| `KEEPVOICE_APP_PATH` | unset | Override the auto-detected the Keepvoice app path |
+| `KEEPVOICE_OUTPUT_DIR` | `~/Documents/Keepvoice/integrations-out` | Where generated WAV files land when no explicit `--out` is given |
 
 ## API-token auth
 
@@ -189,7 +189,7 @@ request except `/health` must carry that token via the `X-VS-Token` header.
 `core/auth.py` makes this invisible to users - the client resolves a token in
 this order and attaches it automatically:
 
-1. `VS_API_TOKEN` env var (explicit override)
+1. `KEEPVOICE_API_TOKEN` env var (explicit override)
 2. The token `core/launcher.py` generated itself when it auto-launched the
    app (a fresh `secrets.token_hex(32)` injected into the child env)
 3. Discovery: the first existing `<data-dir>/api_token` file among the
@@ -233,8 +233,8 @@ cli/
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `LaunchError: no app bundle found` | the Keepvoice app not installed in a known path | Install it, or set `VS_APP_PATH` to the .app bundle |
-| `BackendError 403 mas_free_limit_reached` | Free-tier generations are used up and there's no purchase | Run `keepvoice account` (CLI) or `vs_account_status` (MCP), then purchase in the Keepvoice app |
+| `LaunchError: no app bundle found` | the Keepvoice app not installed in a known path | Install it, or set `KEEPVOICE_APP_PATH` to the .app bundle |
+| `BackendError 403 mas_free_limit_reached` | Free-tier generations are used up and there's no purchase | Run `keepvoice account` (CLI) or `keepvoice_account_status` (MCP), then purchase in the Keepvoice app |
 | First call is slow (5-15s) | Cold model load | Normal. Subsequent same-service calls are fast |
 | `BackendError 503 model couldn't be loaded` | The ASR model is missing from the bundled runtime | Reinstall Keepvoice |
 

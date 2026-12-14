@@ -26,11 +26,11 @@ python -m keepvoice_cli --help
 
 - Python 3.11+
 - The Keepvoice desktop app installed (download at [aiaudiogen.com](https://aiaudiogen.com)).
-  The CLI auto-launches the app when needed; if it lives somewhere non-standard, set `VS_APP_PATH` to point at the `.app` bundle (macOS) or `.exe` (Windows).
+  The CLI auto-launches the app when needed; if it lives somewhere non-standard, set `KEEPVOICE_APP_PATH` to point at the `.app` bundle (macOS) or `.exe` (Windows).
 
 ## Commands
 
-All audio-producing commands save WAV files to `~/Documents/VoiceStudio/integrations-out/` by default. Override with `--out PATH` per command, or set `VS_OUTPUT_DIR` for a global default.
+All audio-producing commands save WAV files to `~/Documents/Keepvoice/integrations-out/` by default. Override with `--out PATH` per command, or set `KEEPVOICE_OUTPUT_DIR` for a global default.
 
 | Command | What it does | Example |
 |---|---|---|
@@ -83,8 +83,8 @@ keepvoice --json history --limit 500 \
 - **Auto-launch:** the CLI launches the Keepvoice desktop app on first use. Cold starts can take a few seconds while the app boots. Subsequent commands reuse the running app.
 - **Service swaps:** Keepvoice loads only one ML pipeline at a time (TTS, Clone, Design, or ASR). If you switch from `say` to `transcribe`, expect a one-time model-swap delay (~5-15 seconds depending on hardware) the first time the new model loads. Repeated calls to the same command are fast.
 - **Memory:** if a long-running shell needs to free RAM (for example, between generations on a memory-constrained machine), call `keepvoice free` to unload everything.
-- **Output location:** `--out` writes to the exact path you give. Without `--out`, the CLI prints the absolute path of the auto-saved WAV. Override the auto-save folder with `VS_OUTPUT_DIR=/some/path`.
-- **Custom backend port:** if you have multiple Keepvoice installs, set `VS_BACKEND_PORT` to point at the right one (default 58391).
+- **Output location:** `--out` writes to the exact path you give. Without `--out`, the CLI prints the absolute path of the auto-saved WAV. Override the auto-save folder with `KEEPVOICE_OUTPUT_DIR=/some/path`.
+- **Custom backend port:** if you have multiple Keepvoice installs, set `KEEPVOICE_BACKEND_PORT` to point at the right one (default 58391).
 
 ## License
 

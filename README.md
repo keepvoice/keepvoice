@@ -1,7 +1,5 @@
 # Keepvoice - Agent Skills, MCP server & CLI
 
-Keepvoice was called Voice Studio until December 2026. The old `voicestudio-mcp` and `voicestudio-cli` packages still work: their last release installs the Keepvoice packages below and keeps the `voicestudio-mcp` and `voicestudio` commands running.
-
 Open integrations for [Keepvoice](https://aiaudiogen.com) - AI text-to-speech, voice cloning, voice design, and transcription that run locally on your Mac. This repo holds three ways to drive Keepvoice from your tools, plus the shared source they're built on:
 
 | Folder | What it is | Ships as |

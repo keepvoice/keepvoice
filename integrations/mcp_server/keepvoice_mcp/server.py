@@ -41,7 +41,7 @@ from pydantic import AnyUrl
 
 # `core` resolves either via wheel-installed top-level package or via the
 # sys.path shim in keepvoice_mcp/__init__.py for editable installs.
-from core import tools as vs_tools  # type: ignore
+from core import tools as keepvoice_tools  # type: ignore
 from core.client import BackendError  # type: ignore
 from core.launcher import LaunchError  # type: ignore
 from core.types import GenerateResult, HistoryItem, Profile, Voice  # type: ignore
@@ -110,7 +110,7 @@ def _result_payload(result: GenerateResult, label: str) -> dict:
 
 TOOLS: list[Tool] = [
     Tool(
-        name="vs_list_voices",
+        name="keepvoice_list_voices",
         description=(
             "List every voice available in Keepvoice (built-in + your "
             "custom cloned voices). Call once and reuse the result for the "
@@ -119,12 +119,12 @@ TOOLS: list[Tool] = [
         inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
     ),
     Tool(
-        name="vs_generate_speech",
+        name="keepvoice_generate_speech",
         description=(
             "Generate speech from text using a built-in voice. Returns the "
             "path to a WAV file on disk. The first call after the app launches "
             "may take ~45s while it cold-starts and loads the TTS model; later "
-            "calls are quick. Requires an active account (see vs_account_status)."
+            "calls are quick. Requires an active account (see keepvoice_account_status)."
         ),
         inputSchema={
             "type": "object",
@@ -154,11 +154,11 @@ TOOLS: list[Tool] = [
         },
     ),
     Tool(
-        name="vs_generate_with_profile",
+        name="keepvoice_generate_with_profile",
         description=(
             "Generate speech using a saved cloned voice profile. Pass a "
-            "profile_id from vs_list_voices (custom voices) or from a fresh "
-            "vs_clone_voice call."
+            "profile_id from keepvoice_list_voices (custom voices) or from a fresh "
+            "keepvoice_clone_voice call."
         ),
         inputSchema={
             "type": "object",
@@ -166,7 +166,7 @@ TOOLS: list[Tool] = [
                 "text": {"type": "string", "description": "Text to synthesize."},
                 "profile_id": {
                     "type": "integer",
-                    "description": "Profile id from vs_list_voices (custom voices).",
+                    "description": "Profile id from keepvoice_list_voices (custom voices).",
                 },
                 "language": {"type": "string", "default": "en-us"},
                 "style": {
@@ -180,12 +180,12 @@ TOOLS: list[Tool] = [
         },
     ),
     Tool(
-        name="vs_clone_voice",
+        name="keepvoice_clone_voice",
         description=(
             "Clone a voice from a reference audio recording (mp3/wav). Give it "
             "10-30s of clean single-speaker speech for a good clone; shorter "
             "samples produce flaky profiles. Returns the new profile - reuse "
-            "its id with vs_generate_with_profile."
+            "its id with keepvoice_generate_with_profile."
         ),
         inputSchema={
             "type": "object",
@@ -207,7 +207,7 @@ TOOLS: list[Tool] = [
         },
     ),
     Tool(
-        name="vs_design_voice",
+        name="keepvoice_design_voice",
         description=(
             "Generate speech with a voice CREATED from a free-form text "
             "description like 'warm British female voice, mid-30s'."
@@ -227,7 +227,7 @@ TOOLS: list[Tool] = [
         },
     ),
     Tool(
-        name="vs_transcribe",
+        name="keepvoice_transcribe",
         description=(
             "Transcribe an audio file using the ASR model. Only one ML model is "
             "resident at a time, so interleaving transcribe with speech "
@@ -252,7 +252,7 @@ TOOLS: list[Tool] = [
         },
     ),
     Tool(
-        name="vs_list_history",
+        name="keepvoice_list_history",
         description="Recent audio generations from the Keepvoice library.",
         inputSchema={
             "type": "object",
@@ -268,7 +268,7 @@ TOOLS: list[Tool] = [
         },
     ),
     Tool(
-        name="vs_download_from_history",
+        name="keepvoice_download_from_history",
         description="Re-download a past generation by its history record id.",
         inputSchema={
             "type": "object",
@@ -280,7 +280,7 @@ TOOLS: list[Tool] = [
         },
     ),
     Tool(
-        name="vs_account_status",
+        name="keepvoice_account_status",
         description=(
             "Report the account state you need before generating: whether the "
             "user has a paid Mac App Store purchase or is on the free tier, and "
@@ -292,17 +292,17 @@ TOOLS: list[Tool] = [
         inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
     ),
     Tool(
-        name="vs_free_models",
+        name="keepvoice_free_models",
         description="Free all loaded ML models from memory (useful before idle periods).",
         inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
     ),
     Tool(
-        name="vs_current_service",
+        name="keepvoice_current_service",
         description="Which ML service is currently loaded (tts/clone/design/asr/none).",
         inputSchema={"type": "object", "properties": {}, "additionalProperties": False},
     ),
     Tool(
-        name="vs_mcp_enabled",
+        name="keepvoice_mcp_enabled",
         description=(
             "Check whether the user has the MCP integration enabled in Voice "
             "Studio (Settings -> Integrations). When disabled, generation/IO "
@@ -318,10 +318,10 @@ TOOLS: list[Tool] = [
 # why other tools are refusing, and free_models is a memory-pressure escape
 # hatch that should never be gated.
 _GATE_EXEMPT: frozenset[str] = frozenset({
-    "vs_account_status",
-    "vs_current_service",
-    "vs_free_models",
-    "vs_mcp_enabled",
+    "keepvoice_account_status",
+    "keepvoice_current_service",
+    "keepvoice_free_models",
+    "keepvoice_mcp_enabled",
 })
 
 
@@ -341,29 +341,26 @@ _MCP_DISABLED_MESSAGE = (
 
 _GUIDE_URI = "keepvoice://guide"
 _GUIDE_PROMPT = "keepvoice_guide"
-# Names from the voicestudio-mcp releases, still answered for configs that use them.
-_LEGACY_GUIDE_URI = "voicestudio://guide"
-_LEGACY_GUIDE_PROMPT = "voicestudio_guide"
 
 _GUIDE = """\
 # Driving Keepvoice well
 
-You have 12 `vs_*` tools. This is how to use them without annoying the user.
+You have 12 `keepvoice_*` tools. This is how to use them without annoying the user.
 
 ## First, orient
-- Call `vs_account_status` before generating. `tier` is `paid` (no limit) or
+- Call `keepvoice_account_status` before generating. `tier` is `paid` (no limit) or
   `free` (App Store free tier - `generations_remaining` of `generations_limit`
   left; generation fails at 0). Never guess this.
-- Call `vs_list_voices` once and reuse the result for the conversation.
+- Call `keepvoice_list_voices` once and reuse the result for the conversation.
 
 ## Recipes
 - "Make me a voiceover": list voices once, pick a fitting built-in (e.g.
   Storyteller for narration, Newscaster for clean reads), then
-  `vs_generate_speech`. Return the file path it emits.
+  `keepvoice_generate_speech`. Return the file path it emits.
 - "Clone my voice": confirm a path to 10-30s of clean speech, call
-  `vs_clone_voice`, then use the returned profile id with
-  `vs_generate_with_profile` for every later line.
-- "Design a voice from a description": `vs_design_voice` with a free-form
+  `keepvoice_clone_voice`, then use the returned profile id with
+  `keepvoice_generate_with_profile` for every later line.
+- "Design a voice from a description": `keepvoice_design_voice` with a free-form
   description like "warm British woman, late 30s".
 
 ## Performance gotchas
@@ -373,7 +370,7 @@ You have 12 `vs_*` tools. This is how to use them without annoying the user.
 
 ## Access & failures
 - Generation needs an active paid account or unspent free-tier generations. On
-  `license_inactive` / `mas_free_limit_reached`, call `vs_account_status` and
+  `license_inactive` / `mas_free_limit_reached`, call `keepvoice_account_status` and
   walk the user through purchasing in the desktop app.
 - If every tool says "MCP integration is disabled", the user turned the toggle
   off. Ask them to enable it in Keepvoice → Settings → Integrations. Status
@@ -389,12 +386,12 @@ You have 12 `vs_*` tools. This is how to use them without annoying the user.
 
 def _dispatch_sync(name: str, args: dict) -> Any:
     """Synchronous tool dispatch. Returns the JSON-serializable payload."""
-    if name == "vs_list_voices":
-        voices: list[Voice] = vs_tools.list_voices()
+    if name == "keepvoice_list_voices":
+        voices: list[Voice] = keepvoice_tools.list_voices()
         return {"count": len(voices), "voices": voices}
 
-    if name == "vs_generate_speech":
-        result = vs_tools.generate_speech(
+    if name == "keepvoice_generate_speech":
+        result = keepvoice_tools.generate_speech(
             text=args["text"],
             voice=args.get("voice", "Narrator"),
             language=args.get("language", "en-us"),
@@ -402,8 +399,8 @@ def _dispatch_sync(name: str, args: dict) -> Any:
         )
         return _result_payload(result, "Generated speech")
 
-    if name == "vs_generate_with_profile":
-        result = vs_tools.generate_with_profile(
+    if name == "keepvoice_generate_with_profile":
+        result = keepvoice_tools.generate_with_profile(
             text=args["text"],
             profile_id=int(args["profile_id"]),
             language=args.get("language", "en-us"),
@@ -411,8 +408,8 @@ def _dispatch_sync(name: str, args: dict) -> Any:
         )
         return _result_payload(result, "Generated speech (cloned voice)")
 
-    if name == "vs_clone_voice":
-        profile: Profile = vs_tools.clone_voice(
+    if name == "keepvoice_clone_voice":
+        profile: Profile = keepvoice_tools.clone_voice(
             audio_path=args["audio_path"],
             name=args["name"],
             description=args.get("description", ""),
@@ -420,46 +417,46 @@ def _dispatch_sync(name: str, args: dict) -> Any:
         )
         return {"summary": f"Cloned voice profile #{profile.id} '{profile.name}' created.", "profile": profile}
 
-    if name == "vs_design_voice":
-        result = vs_tools.design_voice(
+    if name == "keepvoice_design_voice":
+        result = keepvoice_tools.design_voice(
             text=args["text"],
             voice_description=args["voice_description"],
             language=args.get("language", "en-us"),
         )
         return _result_payload(result, "Generated speech (designed voice)")
 
-    if name == "vs_transcribe":
+    if name == "keepvoice_transcribe":
         max_seconds = args.get("max_seconds")
-        text = vs_tools.transcribe(
+        text = keepvoice_tools.transcribe(
             audio_path=args["audio_path"],
             max_seconds=float(max_seconds) if max_seconds is not None else None,
         )
         return {"transcript": text, "chars": len(text)}
 
-    if name == "vs_list_history":
-        items: list[HistoryItem] = vs_tools.list_history(limit=int(args.get("limit", 20)))
+    if name == "keepvoice_list_history":
+        items: list[HistoryItem] = keepvoice_tools.list_history(limit=int(args.get("limit", 20)))
         return {"count": len(items), "items": items}
 
-    if name == "vs_download_from_history":
-        path = vs_tools.download_from_history(record_id=int(args["record_id"]))
+    if name == "keepvoice_download_from_history":
+        path = keepvoice_tools.download_from_history(record_id=int(args["record_id"]))
         return {
             "summary": f"Re-saved history #{args['record_id']} to {path}",
             "audio_path": str(path),
         }
 
-    if name == "vs_account_status":
-        return vs_tools.account_status()
+    if name == "keepvoice_account_status":
+        return keepvoice_tools.account_status()
 
-    if name == "vs_free_models":
-        vs_tools.free_models()
+    if name == "keepvoice_free_models":
+        keepvoice_tools.free_models()
         return {"summary": "All ML models freed from memory."}
 
-    if name == "vs_current_service":
-        svc = vs_tools.current_service()
+    if name == "keepvoice_current_service":
+        svc = keepvoice_tools.current_service()
         return {"service": svc.value if hasattr(svc, "value") else str(svc)}
 
-    if name == "vs_mcp_enabled":
-        enabled = vs_tools.is_mcp_enabled()
+    if name == "keepvoice_mcp_enabled":
+        enabled = keepvoice_tools.is_mcp_enabled()
         return {
             "enabled": enabled,
             "summary": (
@@ -498,7 +495,7 @@ async def _list_resources() -> list[Resource]:
 
 @server.read_resource()
 async def _read_resource(uri: AnyUrl) -> str:
-    if str(uri) in (_GUIDE_URI, _LEGACY_GUIDE_URI):
+    if str(uri) == _GUIDE_URI:
         return _GUIDE
     raise ValueError(f"unknown resource: {uri}")
 
@@ -515,7 +512,7 @@ async def _list_prompts() -> list[Prompt]:
 
 @server.get_prompt()
 async def _get_prompt(name: str, arguments: dict | None) -> GetPromptResult:
-    if name in (_GUIDE_PROMPT, _LEGACY_GUIDE_PROMPT):
+    if name == _GUIDE_PROMPT:
         return GetPromptResult(
             description="Keepvoice usage guide",
             messages=[
@@ -539,7 +536,7 @@ async def _call_tool(name: str, arguments: dict | None) -> list[TextContent]:
         # it may hit the backend.
         if name not in _GATE_EXEMPT:
             try:
-                enabled = await asyncio.to_thread(vs_tools.is_mcp_enabled)
+                enabled = await asyncio.to_thread(keepvoice_tools.is_mcp_enabled)
             except (BackendError, LaunchError):
                 # If we can't reach the backend to check the toggle, fall
                 # through and let the actual tool call surface the real
@@ -590,6 +587,6 @@ def run() -> None:
         pass
     finally:
         try:
-            vs_tools.shutdown()
+            keepvoice_tools.shutdown()
         except Exception:  # noqa: BLE001
             pass
