@@ -1,6 +1,6 @@
 ---
 name: keepvoice-cli
-description: Set up and use the Keepvoice CLI for shell scripts, batch processing, CI pipelines, or any non-MCP automation. Provides AI-powered text-to-speech, voice cloning, and voice design as composable shell commands. Use when the user wants to script Keepvoice from bash/zsh, render farms, GitHub Actions, or pipe its output into other tools (jq, ffmpeg, etc.).
+description: "Old command line tool for Voice Studio, the app Keepvoice replaced. Use only when the user still runs Voice Studio and wants to script it from a shell. For the new Keepvoice app, use the command line tool and skill that come inside the app (Settings, Agents) instead."
 license: MIT
 metadata:
   author: Keepvoice
@@ -8,6 +8,11 @@ metadata:
 ---
 
 # Keepvoice - CLI
+
+> **For the old Voice Studio app only.** This skill and its package do not work with the new Keepvoice app.
+> Keepvoice has its own MCP server, skill and command line tool inside the app: open Settings, Agents,
+> or see [aiaudiogen.com/developers](https://aiaudiogen.com/developers). The app isn't out yet; you can save your place at
+> [aiaudiogen.com](https://aiaudiogen.com).
 
 ## Platform support
 

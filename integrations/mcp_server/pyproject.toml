@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "keepvoice-mcp"
-version = "0.3.0"
-description = "MCP server for Keepvoice - text-to-speech, voice cloning, voice design, and transcription as agent tools."
+version = "0.3.1"
+description = "Old MCP server for the Voice Studio Mac app. The new Keepvoice app has its own, built in: see aiaudiogen.com/developers."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

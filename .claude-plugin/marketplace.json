@@ -2,13 +2,13 @@
   "name": "keepvoice-skills",
   "owner": { "name": "Keepvoice", "email": "hello@sidharth.co" },
   "metadata": {
-    "description": "Keepvoice agent skills - AI text-to-speech, voice cloning, voice design, and transcription.",
+    "description": "Old skills for the Voice Studio app. The new Keepvoice app installs its own skill from Settings, Agents.",
     "version": "1.0.0"
   },
   "plugins": [
     {
       "name": "keepvoice",
-      "description": "Keepvoice MCP server + CLI skills for AI-driven text-to-speech, voice cloning, voice design, and transcription.",
+      "description": "Old MCP and command line skills for the Voice Studio app. The new Keepvoice app has its own, in Settings, Agents.",
       "source": "./",
       "strict": false,
       "skills": ["./skills/keepvoice-mcp", "./skills/keepvoice-cli"]

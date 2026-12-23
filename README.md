@@ -1,82 +1,41 @@
-# Keepvoice - Agent Skills, MCP server & CLI
+# Keepvoice agent tools
 
-Open integrations for [Keepvoice](https://aiaudiogen.com) - AI text-to-speech, voice cloning, voice design, and transcription that run locally on your Mac. This repo holds three ways to drive Keepvoice from your tools, plus the shared source they're built on:
+[Keepvoice](https://aiaudiogen.com) is a Mac app for text to speech, voice cloning, voice design, meeting recording and transcription. It runs on your Mac.
 
-| Folder | What it is | Ships as |
-|---|---|---|
-| [`skills/`](skills/) | Portable [Agent Skills](https://github.com/vercel-labs/skills) - `keepvoice-mcp` and `keepvoice-cli` - that teach Claude Code, Cursor, Codex, and other agents how to use Keepvoice. | `SKILL.md` folders |
-| [`integrations/mcp_server/`](integrations/mcp_server/) | The MCP server - Keepvoice's audio tools as native MCP tools for any MCP client. | [`keepvoice-mcp`](https://pypi.org/project/keepvoice-mcp/) on PyPI |
-| [`integrations/cli/`](integrations/cli/) | The `keepvoice` command for shell scripts, batch jobs, and CI. | [`keepvoice-cli`](https://pypi.org/project/keepvoice-cli/) on PyPI |
-| [`integrations/core/`](integrations/core/) | The shared HTTP client, launcher, and one-service-at-a-time manager both wrappers build on. | (bundled into each package) |
+**The MCP server, the agent skill and the `keepvoice` command line tool now come inside the Keepvoice app.** There is nothing to install from this repo or from PyPI.
 
-The skill carries the workflow; the MCP server and CLI carry the actions - so agents without skills still work from the package alone.
+The app isn't out yet. You can save your place at [aiaudiogen.com](https://aiaudiogen.com).
 
-## Install the skills
+## Set up your agent
 
-With the [`skills`](https://github.com/vercel-labs/skills) CLI (recommended):
+Once you have the app, open Settings, Agents. It shows the setup for Claude Code, Codex, Cursor and other MCP clients, and installs the command line tool and the skill.
 
-```bash
-npx skills add https://github.com/keepvoice/keepvoice --skill keepvoice-mcp --skill keepvoice-cli
-```
+The steps, the tool list and the commands are at [aiaudiogen.com/developers](https://aiaudiogen.com/developers).
 
-Add `-g` to install globally (`~/.claude/skills`), or `-a cursor` / `-a codex` to target another agent. Drop either `--skill` flag to install just one.
+## What is in this repo
 
-Or add it as a Claude Code plugin marketplace:
+This is the source of the older Python packages, `keepvoice-mcp` and `keepvoice-cli`, and their two skills. They were made for Voice Studio, the app Keepvoice replaced, and **they don't work with the new Keepvoice app**.
 
-```bash
-/plugin marketplace add keepvoice/keepvoice
-/plugin install keepvoice@keepvoice-skills
-```
+| Folder | What it is |
+|---|---|
+| [`integrations/mcp_server/`](integrations/mcp_server/) | The old MCP server, [`keepvoice-mcp`](https://pypi.org/project/keepvoice-mcp/) on PyPI |
+| [`integrations/cli/`](integrations/cli/) | The old command line tool, [`keepvoice-cli`](https://pypi.org/project/keepvoice-cli/) on PyPI |
+| [`integrations/core/`](integrations/core/) | Code both packages share |
+| [`skills/`](skills/) | The old `keepvoice-mcp` and `keepvoice-cli` skills |
 
-Or copy a skill folder into your agent's skills directory by hand:
+If you still use Voice Studio, the packages keep working with it. Their setup is in [`integrations/README.md`](integrations/README.md).
 
-```bash
-git clone https://github.com/keepvoice/keepvoice
-cp -r keepvoice/skills/keepvoice-mcp ~/.claude/skills/
-cp -r keepvoice/skills/keepvoice-cli ~/.claude/skills/
-```
+## Moving from the old packages
 
-## Install the MCP server
+Remove the old server from your agent and uninstall the old command, so they don't clash with the ones in the app:
 
 ```bash
-uvx keepvoice-mcp          # zero-install, runs from cache
-# or
-pip install keepvoice-mcp
+claude mcp remove keepvoice
+pipx uninstall keepvoice-cli
 ```
 
-Wire it into Claude Code:
-
-```bash
-claude mcp add keepvoice -- uvx keepvoice-mcp
-```
-
-See [`skills/keepvoice-mcp/SKILL.md`](skills/keepvoice-mcp/SKILL.md) for Claude Desktop / Cursor config and the full tool list.
-
-## Install the CLI
-
-```bash
-pipx install keepvoice-cli
-keepvoice say "Hello from Keepvoice" --voice Storyteller
-```
-
-See [`skills/keepvoice-cli/SKILL.md`](skills/keepvoice-cli/SKILL.md) for every command and recipe.
-
-## Build from source
-
-The two packages share `integrations/core/`, pulled in at build time via Hatch `force-include`. Build the wheel from source (not from the sdist):
-
-```bash
-cd integrations/mcp_server && uv build --wheel   # or integrations/cli
-```
-
-## Requirements
-
-macOS 12+ on Apple Silicon, [the Keepvoice app](https://aiaudiogen.com) installed, and an active subscription, trial, or unspent free-tier generations. Everything talks to the app's local sidecar on `127.0.0.1:58391`; without the desktop app installed, the tools do not work.
-
-## Docs
-
-Full developer docs live at **[aiaudiogen.com/developers](https://aiaudiogen.com/developers)**.
+Then follow the setup in Settings, Agents.
 
 ## License
 
-MIT - see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
