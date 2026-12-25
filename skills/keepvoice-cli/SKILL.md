@@ -11,8 +11,8 @@ metadata:
 
 > **For the old Voice Studio app only.** This skill and its package do not work with the new Keepvoice app.
 > Keepvoice has its own MCP server, skill and command line tool inside the app: open Settings, Agents,
-> or see [aiaudiogen.com/developers](https://aiaudiogen.com/developers). The app isn't out yet; you can save your place at
-> [aiaudiogen.com](https://aiaudiogen.com).
+> or see [aiaudiogen.com/developers](https://aiaudiogen.com/developers). You can
+> [download Keepvoice for Mac](https://www.aiaudiogen.com/download) and try it free.
 
 ## Platform support
 

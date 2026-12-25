@@ -1,16 +1,16 @@
 # Keepvoice agent tools
 
-[Keepvoice](https://aiaudiogen.com) is a Mac app for text to speech, voice cloning, voice design, meeting recording and transcription. It runs on your Mac.
+[Keepvoice](https://www.aiaudiogen.com/) is a Mac app for text to speech, voice cloning, voice design, meeting recording and transcription. It runs on your Mac.
 
 **The MCP server, the agent skill and the `keepvoice` command line tool now come inside the Keepvoice app.** There is nothing to install from this repo or from PyPI.
 
-The app isn't out yet. You can save your place at [aiaudiogen.com](https://aiaudiogen.com).
+[Download Keepvoice for Mac](https://www.aiaudiogen.com/download) and try it free: you get 12 free generations and don't need an account. After that, Keepvoice Pro is a one-time purchase. It needs a Mac with Apple silicon (M1 or later) and macOS 15 or later.
 
 ## Set up your agent
 
 Once you have the app, open Settings, Agents. It shows the setup for Claude Code, Codex, Cursor and other MCP clients, and installs the command line tool and the skill.
 
-The steps, the tool list and the commands are at [aiaudiogen.com/developers](https://aiaudiogen.com/developers).
+The steps, the tool list and the commands are at [aiaudiogen.com/developers](https://www.aiaudiogen.com/developers).
 
 ## What is in this repo
 
